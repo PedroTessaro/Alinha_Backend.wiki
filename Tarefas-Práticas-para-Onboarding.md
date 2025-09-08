@@ -7,49 +7,132 @@ Sequência de tasks progressivas para trazer novos membros do zero ao produtivo.
 **Meta**: Ter um primeiro contato com o backend modificando algo e ver funcionando.
 
 ### Objetivo
-Adicionar um novo campo `bio` ao modelo User e criar endpoint para atualizá-lo.
+Adicionar campo `phoneNumber` ao modelo User e criar endpoint para atualizá-lo.
 
 ### Contexto Necessário
-- Como funcionam Models em Vapor
+- Como funcionam Models em Vapor/Fluent
 - Conceito de Migrations
-- Estrutura básica de Controllers
+- Estrutura de Controllers e DTOs
+- Relacionamento entre Model → DTO → Controller
 
 ### Passos Detalhados
 
 1. **Entender o User Model atual**
    ```swift
    // Estudar: Sources/Alinha_Backend/Models/User.swift
-   // Entender: @Field, @ID, relacionamentos
+   // Entender: @Field, @ID, UserRole enum
+   // Observar: relacionamento com appointments
    ```
 
-2. **Adicionar campo bio**
+2. **Adicionar campo phoneNumber**
    ```swift
    // No User.swift, adicionar:
-   @Field(key: "bio")
-   var bio: String?
+   @OptionalField(key: "phone_number")
+   var phoneNumber: String?
+   
+   // Atualizar construtor para incluir phoneNumber: String? = nil
    ```
 
-3. **Criar migration**
+3. **Criar migration AddPhoneNumberToUser**
    ```swift
-   // Criar: Sources/Alinha_Backend/Migrations/AddBioToUser.swift
-   // Adicionar coluna bio na tabela users
+   // Criar: Sources/Alinha_Backend/Migrations/AddPhoneNumberToUser.swift
+   // Adicionar coluna phone_number na tabela TB_users
    ```
 
 4. **Atualizar UserDTO**
    ```swift
-   // Adicionar bio no UserDTO.swift
+   // Em UserDTO.swift, adicionar phoneNumber: String?
+   // Criar struct UpdatePhoneNumber: Content
    ```
 
-5. **Criar endpoint PATCH /users/:id/bio**
+5. **Implementar endpoint PATCH /users/phoneNumber**
    ```swift
    // No UserController.swift
-   func updateBio(req: Request) async throws -> UserDTO
+   func updatePhoneNumber(req: Request) async throws -> UserDTO
+   // Validação: número não vazio, formato básico
+   ```
+
+6. **Registrar migration**
+   ```swift
+   // Em configure.swift, adicionar: app.migrations.add(AddPhoneNumberToUser())
    ```
 
 ### Critérios de Sucesso
 - [ ] Migration executa sem erro
-- [ ] Endpoint responde corretamente
-- [ ] Teste manual com Insomnia funciona
-- [ ] Code review aprovado
+- [ ] Endpoint PATCH /users/phoneNumber responde corretamente
+- [ ] Validação de entrada implementada (número não vazio)
+- [ ] toDTO() do User incluindo phoneNumber
+
+### Dicas
+- Use o padrão dos outros campos do User como referência
+- Siga a estrutura das outras migrations existentes
+
+---
+
+## 📋 TASK 2: Lógica de Negócio
+**Meta**: Implementar lógica de negócio no projeto
+
+### Objetivo
+Implementar funcionalidade: "Mentors podem filtrar appointments por tipo (TypeAppointment)"
+
+### Contexto Necessário
+- Enum TypeAppointment existente
+- Query filtering em Fluent
+- Middleware de autenticação (UserMentorMiddleware)
+- Request parameters e validation
+
+### Passos Detalhados
+
+1. **Entender TypeAppointment enum**
+   ```swift
+   // Estudar: Sources/Challenge7_Backend/Enum/TypeAppointment.swift
+   // Ver quais tipos existem no sistema
+   ```
+
+2. **Entender relacionamentos atuais**
+   ```swift
+   // Estudar: Appointment.swift
+   // Como funciona type: TypeAppointment?
+   // Relacionamento com mentor
+   ```
+
+3. **Criar DTO para filtros**
+   ```swift
+   // No AppointmentDTO.swift, adicionar:
+   struct FilterByType: Content {
+       var type: TypeAppointment?
+       var mentorId: UUID?
+   }
+   ```
+
+4. **Implementar query com filtro**
+   ```swift
+   // No AppointmentController.swift
+   func getAppointmentsByType(req: Request) async throws -> [AppointmentDTO]
+   // Query builder com .filter(\.$type == type)
+   // Aplicar filtro de mentor se fornecido
+   ```
+
+5. **Adicionar rota protegida**
+   ```swift
+   // Em routes:, adicionar:
+   // authenticated.get("filter", use: getAppointmentsByType)
+   ```
+
+6. **Implementar validações**
+   ```swift
+   // Mentor só vê próprios appointments
+   // Admin pode ver todos
+   // Student não tem acesso
+   ```
+
+### Critérios de Sucesso
+- [ ] GET /appointments/filter?type=VALUE funciona
+- [ ] Filtro por tipo funciona corretamente
+- [ ] Autorização por role implementada
+- [ ] Retorna lista vazia se não encontrar
+
+---
+
 
 
