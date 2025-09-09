@@ -3,7 +3,7 @@ Sequência de tasks progressivas para trazer novos membros do zero ao produtivo.
 
 **Atenção! Essas tarefas são apenas exemplos para servir de base como forma de progressão no entendimento do backend. Caso encontre dificuldades ou necessidade de mais treinamentos, tente replicar a atividade alterando os valores solicitados.**
 
-## 📋 TASK 1: Primeira Vitória
+## 📋 TASK 1: Primeiros Passos
 **Meta**: Ter um primeiro contato com o backend modificando algo e ver funcionando.
 
 ### Objetivo
@@ -134,5 +134,96 @@ Implementar funcionalidade: "Mentors podem filtrar appointments por tipo (TypeAp
 
 ---
 
+## 📋 TASK 3: Feature Complexa
+**Meta**: Implementar sistema completo end-to-end
 
+### Objetivo
+Sistema de "Dashboard de Mentor" - Estatísticas detalhadas dos appointments
+
+### Contexto Necessário
+- Queries complexas com Fluent
+- Aggregation e group by
+- Date filtering
+- PathAppointment e TypeAppointment enums
+
+### Passos Detalhados
+
+1. **Design da solução**
+   ```
+   GET /mentors/dashboard
+   - Total appointments por type
+   - Total appointments por path 
+   - Appointments concluídos vs pendentes
+   - Appointments por mês
+   ```
+
+2. **Criar DTOs especializados**
+   ```swift
+   // Criar: Sources/Alinha_Backend/DTOs/DashboardDTO.swift
+   struct MentorDashboardDTO: Content {
+       var totalAppointments: Int
+       var appointmentsByType: [TypeStats]
+       var appointmentsByPath: [PathStats]
+       var completionRate: Double
+       var monthlyStats: [MonthlyStats]
+   }
+   
+   struct TypeStats: Content {
+       var type: TypeAppointment
+       var count: Int
+   }
+   
+   struct PathStats: Content {
+       var path: PathAppointment
+       var count: Int
+   }
+   
+   struct MonthlyStats: Content {
+       var month: String
+       var total: Int
+       var completed: Int
+   }
+   ```
+
+3. **Implementar queries complexas**
+   ```swift
+   // No AppointmentController.swift ou criar MentorController.swift
+   func getDashboard(req: Request) async throws -> MentorDashboardDTO
+   
+   // Queries necessárias:
+   // 1. Count total por mentor
+   // 2. Group by type
+   // 3. Group by path  
+   // 4. Completion rate (isDone = true / total)
+   // 5. Monthly aggregation
+   ```
+
+4. **Implementar autorização**
+   ```swift
+   // Mentor vê apenas próprio dashboard
+   // Admin pode ver dashboard de qualquer mentor
+   // Usar UserMentorMiddleware
+   ```
+
+5. **Adicionar validações e error handling**
+   ```swift
+   // Mentor existe?
+   // User é mentor?
+   // Handle datasets vazios
+   ```
+
+### Critérios de Sucesso
+- [ ] Dashboard retorna todas as estatísticas
+- [ ] Dados corretos e consistentes
+- [ ] Autorização funciona (mentor vê só próprio)
+- [ ] Handle edge cases (mentor sem appointments)
+
+### Teste Manual
+```bash
+# Como mentor:
+GET /mentors/dashboard
+# Verificar se números batem com appointments reais no banco
+```
+
+---
 
