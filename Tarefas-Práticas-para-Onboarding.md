@@ -227,3 +227,10 @@ GET /mentors/dashboard
 
 ---
 
+## Autores:
+
+Dayo Araújo - https://www.linkedin.com/in/dayo-araujo/
+
+Carolina Sun - https://www.linkedin.com/in/carolina-sun/
+
+Rafael Neves - https://www.linkedin.com/in/rafael-oneves/
